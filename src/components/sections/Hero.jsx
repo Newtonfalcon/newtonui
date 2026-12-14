@@ -1,54 +1,53 @@
-"use client"
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { motion } from "framer-motion";
-import { profile } from "../../data/profile";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import { profile } from "@/data/profile";
+import CodePanel from "./CodePanel";
 
 export default function Hero() {
   return (
-    <section className="min-h-[85vh] flex items-center">
-      <div className="max-w-7xl mx-auto px-6 md:px-10 py-24 w-full">
+    <section id="top" className="px-4 pt-20 sm:px-6 md:px-10 md:pt-10">
+      <div className="relative">
+        {/* Headline: stacked below lg, split either side of the portrait on lg+ */}
+        <h1 className="display relative z-0 text-[clamp(2.6rem,13vw,5rem)] font-semibold uppercase lg:absolute lg:inset-x-0 lg:top-2 lg:flex lg:justify-between lg:text-[clamp(3rem,9.2vw,9rem)]">
+          <span className="block">Coding the</span>
+          <span className="block">future</span>
+        </h1>
 
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
+        <a
+          href={`mailto:${profile.email}`}
+          className="mt-6 inline-flex items-center gap-2 bg-ink px-5 py-4 text-sm font-medium text-white transition hover:bg-violet lg:hidden"
         >
-          <div className="flex items-center gap-3 mb-10">
-            <span className="w-2 h-2 bg-green-500 rounded-full" />
-            <span className="text-sm text-gray-500">
-              Available for opportunities
-            </span>
-          </div>
+          {profile.email} <ArrowUpRight size={16} />
+        </a>
 
-          <p className="text-violet-600 font-medium mb-5">
-            Hello, I'm {profile.name}
-          </p>
+        {/* Portrait overlaps the top of the code panel */}
+        <div
+          className="relative z-20 mx-auto -mb-[34%] mt-4 w-[82%] max-w-[560px] sm:w-[62%] lg:-mb-[23%] lg:mt-0 lg:w-[46%]"
+          style={{
+            WebkitMaskImage: "linear-gradient(to bottom, #000 72%, transparent 100%)",
+            maskImage: "linear-gradient(to bottom, #000 72%, transparent 100%)",
+          }}
+        >
+          <Image
+            src="/newton.png"
+            alt={`Portrait of ${profile.name}`}
+            width={1005}
+            height={1565}
+            priority
+            sizes="(min-width: 1024px) 46vw, (min-width: 640px) 62vw, 82vw"
+            className="h-auto w-full"
+          />
+        </div>
 
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.05] max-w-5xl">
-            {profile.tagline}
-          </h1>
-
-          <p className="text-gray-500 text-lg leading-relaxed max-w-2xl mt-8">
-            {profile.description}
-          </p>
-
-          <div className="flex flex-wrap gap-4 mt-10">
-            <a
-              href="#projects"
-              className="bg-black text-white rounded-full px-7 py-4 flex items-center gap-2 hover:bg-violet-700 transition"
-            >
-              Explore my work <ArrowUpRight size={18} />
-            </a>
-
-            <a
-              href="#about"
-              className="border border-gray-200 rounded-full px-7 py-4 flex items-center gap-2 hover:bg-gray-50 transition"
-            >
-              Discover more <ArrowDown size={18} />
-            </a>
-          </div>
-
-        </motion.div>
+        <div className="relative z-10">
+          <a
+            href={`mailto:${profile.email}`}
+            className="absolute bottom-full left-0 z-30 mb-5 hidden items-center gap-2 bg-ink px-5 py-4 text-sm font-medium text-white transition hover:bg-violet lg:inline-flex"
+          >
+            {profile.email} <ArrowUpRight size={16} />
+          </a>
+          <CodePanel />
+        </div>
       </div>
     </section>
   );
