@@ -3,19 +3,11 @@
 import { useEffect } from "react";
 import { useUIStore } from "./store";
 import { loadPreferences } from "./storage";
-
-const fonts = {
-  inter: "Inter, sans-serif",
-  roboto: "Roboto, sans-serif",
-  poppins: "Poppins, sans-serif",
-  system: "system-ui, sans-serif",
-};
+import { applyTheme } from "./theme";
 
 export default function ThemeProvider({ children }) {
-  const preferences = useUIStore(
-    (state) => state.preferences
-  );
-
+  const preferences = useUIStore((state) => state.preferences);
+  const hydrated = useUIStore((state) => state.hydrated);
   const hydrate = useUIStore((state) => state.hydrate);
 
   // Load saved preferences once in the browser.
@@ -23,22 +15,11 @@ export default function ThemeProvider({ children }) {
     hydrate(loadPreferences());
   }, [hydrate]);
 
-  // Apply global theme variables.
+  // Apply theme variables. Wait for hydration so the defaults never overwrite
+  // what the pre-paint script already applied from storage.
   useEffect(() => {
-    const root = document.documentElement;
-
-    root.dataset.theme = preferences.theme;
-
-    root.style.setProperty(
-      "--accent-color",
-      preferences.accentColor
-    );
-
-    root.style.setProperty(
-      "--app-font",
-      fonts[preferences.fontFamily]
-    );
-  }, [preferences]);
+    if (hydrated) applyTheme(preferences);
+  }, [preferences, hydrated]);
 
   return children;
 }

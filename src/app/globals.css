@@ -1,31 +1,51 @@
 @import "tailwindcss";
 
+/* ---------- Theme tokens (light is the default) ---------- */
 :root {
-  --violet: #7c5cff;
-  --ink: #0a0a0a;
-  --paper: #ffffff;
-  --mist: #f2f2f2;
-  --azure: #2563ff;
+  --accent-color: #7c3aed;
+  --accent-fg: #ffffff;
+  --app-font: Inter, sans-serif;
+
+  --page-bg: #ffffff;
+  --page-text: #0a0a0a;
+  --surface-bg: #f2f2f2;
+  --card-bg: #ffffff;
+  --ink-bg: #0a0a0a;
+  --frame: var(--accent-color);
+}
+
+:root[data-theme="dark"] {
+  --page-bg: #121214;
+  --page-text: #f4f4f5;
+  --surface-bg: #1a1a1e;
+  --card-bg: #222227;
+  --ink-bg: #000000;
+  --frame: color-mix(in srgb, var(--accent-color) 45%, #000);
 }
 
 @theme inline {
-  --color-violet: var(--violet);
-  --color-ink: var(--ink);
-  --color-mist: var(--mist);
-  --color-azure: var(--azure);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-page: var(--page-bg);
+  --color-fg: var(--page-text);
+  --color-surface: var(--surface-bg);
+  --color-card: var(--card-bg);
+  --color-ink: var(--ink-bg);
+  --color-accent: var(--accent-color);
+  --color-accent-fg: var(--accent-fg);
+  --font-sans: var(--app-font);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
 
 body {
-  background: var(--violet);
-  color: var(--ink);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  margin: 0;
+  background: var(--frame);
+  color: var(--page-text);
+  font-family: var(--app-font);
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
-/* striped edge of the violet frame, fading toward the centre */
+/* striped edge of the frame, fading toward the centre */
 body::before {
   content: "";
   position: fixed;
@@ -36,11 +56,13 @@ body::before {
   mask-image: linear-gradient(90deg, #000, transparent 18%, transparent 82%, #000);
 }
 
+/* keep black blocks distinct from the dark page */
+:root[data-theme="dark"] .bg-ink { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+
 .barcode {
   background:
     repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 5px),
     repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 13px);
-  background-blend-mode: normal;
 }
 
 .display { letter-spacing: -0.055em; line-height: 0.95; }
@@ -51,98 +73,13 @@ body::before {
 @keyframes blink { 50% { opacity: 0; } }
 .caret { animation: blink 1s steps(1) infinite; }
 
-:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .eq-bar, .caret { animation: none; }
-}
+:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-
-
-
-
-
-
-
-
-@import "tailwindcss";
-
-:root {
-  --accent-color: #7c3aed;
-  --app-font: Inter, sans-serif;
-
-  --page-bg: #ffffff;
-  --page-text: #111111;
-  --surface-bg: #f9fafb;
-  --border-color: #e5e7eb;
-  --muted-text: #6b7280;
-}
-
-:root[data-theme="dark"] {
-  --page-bg: #09090b;
-  --page-text: #fafafa;
-  --surface-bg: #18181b;
-  --border-color: #27272a;
-  --muted-text: #a1a1aa;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  background: var(--page-bg);
-  color: var(--page-text);
-  font-family: var(--app-font);
-  transition:
-    background-color 200ms ease,
-    color 200ms ease;
-}
-
-/* Global theme utilities */
-
-.app-page {
-  background: var(--page-bg);
-  color: var(--page-text);
-}
-
-.app-surface {
-  background: var(--surface-bg);
-}
-
-.app-card {
-  background: var(--page-bg);
-  color: var(--page-text);
-  border: 1px solid var(--border-color);
-}
-
-.app-muted {
-  color: var(--muted-text);
-}
-
-.app-border {
-  border-color: var(--border-color);
-}
-
-.app-accent-text {
-  color: var(--accent-color);
-}
-
-.app-accent-bg {
-  background: var(--accent-color);
-  color: white;
-}
-
-.app-nav {
-  background: var(--page-bg);
-  border-color: var(--border-color);
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body { transition: none; }
+  .eq-bar, .caret { animation: none; }
 }

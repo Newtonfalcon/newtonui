@@ -1,7 +1,7 @@
 import { defaultPreferences } from "./defaults";
 import { preferencesSchema } from "./schema";
 
-const STORAGE_KEY = "newton-portfolio-ui-v1";
+import { STORAGE_KEY } from "./theme";
 
 export function savePreferences(preferences) {
   if (typeof window === "undefined") return false;
