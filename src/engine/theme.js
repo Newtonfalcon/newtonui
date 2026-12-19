@@ -1,20 +1,36 @@
+import { preferencesSchema } from "./schema";
+
 export const STORAGE_KEY = "newton-portfolio-ui-v1";
 
+// CSS font stacks for every fontFamily the schema allows.
+export const FONT_STACKS = {
+  inter: "Inter, sans-serif",
+  roboto: "Roboto, sans-serif",
+  poppins: "Poppins, sans-serif",
+  system: "system-ui, sans-serif",
+};
+
+// Allowed values come straight from the Zod schema, so the pre-paint script,
+// the validation and the UI can never disagree about what is supported.
+const { shape } = preferencesSchema;
+export const themeAllowed = {
+  theme: shape.theme.options,
+  width: shape.layout.shape.maxWidth.options,
+  spacing: shape.layout.shape.spacing.options,
+  nav: shape.layout.shape.navigation.options,
+  fonts: FONT_STACKS,
+};
+
 /*
- * Applies preferences to <html>. It must stay self-contained (no outside
- * references) because it is also stringified into an inline script that runs
- * before first paint, so a saved dark theme never flashes light.
+ * Applies preferences to <html> (theme, accent, font, layout attributes).
+ * It must stay self-contained (no outside references) because it is also
+ * stringified into an inline script that runs before first paint, so saved
+ * preferences never flash the defaults. Unknown or invalid values are ignored.
  */
-export function applyTheme(p) {
-  var fonts = {
-    inter: "Inter, sans-serif",
-    roboto: "Roboto, sans-serif",
-    poppins: "Poppins, sans-serif",
-    system: "system-ui, sans-serif",
-  };
+export function applyTheme(p, a) {
   var root = document.documentElement;
 
-  if (p.theme === "light" || p.theme === "dark") root.dataset.theme = p.theme;
+  if (a?.theme.indexOf(p.theme) > -1) root.dataset.theme = p.theme;
 
   if (/^#[0-9A-Fa-f]{6}$/.test(p.accentColor)) {
     var h = p.accentColor.slice(1);
@@ -31,14 +47,23 @@ export function applyTheme(p) {
     root.style.setProperty("--accent-fg", L > 0.179 ? "#0a0a0a" : "#ffffff");
   }
 
-  if (Object.prototype.hasOwnProperty.call(fonts, p.fontFamily)) {
-    root.style.setProperty("--app-font", fonts[p.fontFamily]);
+  if (a?.fonts && Object.prototype.hasOwnProperty.call(a.fonts, p.fontFamily)) {
+    root.style.setProperty("--app-font", a.fonts[p.fontFamily]);
+  }
+
+  var lay = p.layout;
+  if (lay && typeof lay === "object") {
+    if (a?.width.indexOf(lay.maxWidth) > -1) root.dataset.width = lay.maxWidth;
+    if (a?.spacing.indexOf(lay.spacing) > -1) root.dataset.spacing = lay.spacing;
+    if (a?.nav.indexOf(lay.navigation) > -1) root.dataset.nav = lay.navigation;
   }
 }
 
 export const themeBootstrapScript =
   "try{var s=localStorage.getItem(" +
   JSON.stringify(STORAGE_KEY) +
-  ");if(s){(" +
+  ");if(s){document.documentElement.dataset.prefs=\"1\";(" +
   applyTheme.toString() +
-  ")(JSON.parse(s))}}catch(e){}";
+  ")(JSON.parse(s)," +
+  JSON.stringify(themeAllowed) +
+  ")}}catch(e){}";
