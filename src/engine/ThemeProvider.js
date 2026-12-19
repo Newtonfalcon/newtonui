@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useUIStore } from "./store";
 import { loadPreferences } from "./storage";
-import { applyTheme } from "./theme";
+import { applyTheme, themeAllowed } from "./theme";
 
 export default function ThemeProvider({ children }) {
   const preferences = useUIStore((state) => state.preferences);
@@ -18,7 +18,10 @@ export default function ThemeProvider({ children }) {
   // Apply theme variables. Wait for hydration so the defaults never overwrite
   // what the pre-paint script already applied from storage.
   useEffect(() => {
-    if (hydrated) applyTheme(preferences);
+    if (!hydrated) return;
+    applyTheme(preferences, themeAllowed);
+    // lets CSS reveal content that was held back until saved prefs were applied
+    document.documentElement.dataset.ready = "1";
   }, [preferences, hydrated]);
 
   return children;

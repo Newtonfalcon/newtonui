@@ -27,10 +27,10 @@ export const themeAllowed = {
  * stringified into an inline script that runs before first paint, so saved
  * preferences never flash the defaults. Unknown or invalid values are ignored.
  */
-export function applyTheme(p, a) {
+export function applyThemeValues(p, a) {
   var root = document.documentElement;
 
-  if (a?.theme.indexOf(p.theme) > -1) root.dataset.theme = p.theme;
+  if (a.theme.indexOf(p.theme) > -1) root.dataset.theme = p.theme;
 
   if (/^#[0-9A-Fa-f]{6}$/.test(p.accentColor)) {
     var h = p.accentColor.slice(1);
@@ -47,23 +47,30 @@ export function applyTheme(p, a) {
     root.style.setProperty("--accent-fg", L > 0.179 ? "#0a0a0a" : "#ffffff");
   }
 
-  if (a?.fonts && Object.prototype.hasOwnProperty.call(a.fonts, p.fontFamily)) {
+  if (Object.prototype.hasOwnProperty.call(a.fonts, p.fontFamily)) {
     root.style.setProperty("--app-font", a.fonts[p.fontFamily]);
   }
 
   var lay = p.layout;
   if (lay && typeof lay === "object") {
-    if (a?.width.indexOf(lay.maxWidth) > -1) root.dataset.width = lay.maxWidth;
-    if (a?.spacing.indexOf(lay.spacing) > -1) root.dataset.spacing = lay.spacing;
-    if (a?.nav.indexOf(lay.navigation) > -1) root.dataset.nav = lay.navigation;
+    if (a.width.indexOf(lay.maxWidth) > -1) root.dataset.width = lay.maxWidth;
+    if (a.spacing.indexOf(lay.spacing) > -1) root.dataset.spacing = lay.spacing;
+    if (a.nav.indexOf(lay.navigation) > -1) root.dataset.nav = lay.navigation;
   }
 }
+
+/**
+ * Public entry point. `allowed` defaults to the schema-derived lists, so calling
+ * applyTheme(preferences) with one argument works and can never silently skip
+ * the theme/layout updates.
+ */
+export const applyTheme = (p, a = themeAllowed) => applyThemeValues(p, a);
 
 export const themeBootstrapScript =
   "try{var s=localStorage.getItem(" +
   JSON.stringify(STORAGE_KEY) +
   ");if(s){document.documentElement.dataset.prefs=\"1\";(" +
-  applyTheme.toString() +
+  applyThemeValues.toString() +
   ")(JSON.parse(s)," +
   JSON.stringify(themeAllowed) +
   ")}}catch(e){}";
