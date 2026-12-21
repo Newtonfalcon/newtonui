@@ -167,3 +167,43 @@ export function evaluateProposal(preferences, changes) {
 
   return { ok: true, next: valid.data, items: describeChanges(preferences, valid.data) };
 }
+
+/**
+ * True when anything a proposal touches has been changed since the proposal was
+ * made (`base` = the preferences it was generated against). A proposal that only
+ * touches fields nobody has edited since is still safe to apply, so approving
+ * two unrelated proposals in a row works. Reordering is compared as a whole
+ * because one move shifts every other section.
+ */
+export function isProposalStale(base, current, changes) {
+  if (!base || !changes) return false;
+
+  for (const key of ["theme", "accentColor", "fontFamily"]) {
+    if (changes[key] !== undefined && String(base[key]).toLowerCase() !== String(current[key]).toLowerCase()) {
+      return true;
+    }
+  }
+
+  for (const key of Object.keys(changes.layout ?? {})) {
+    if (changes.layout[key] !== undefined && base.layout[key] !== current.layout[key]) return true;
+  }
+
+  let orderTouched = false;
+  for (const id of sectionIds) {
+    const patch = changes.sections?.[id];
+    if (!patch) continue;
+    for (const prop of Object.keys(patch)) {
+      if (patch[prop] === undefined) continue;
+      if (prop === "order") {
+        orderTouched = true;
+      } else if (base.sections[id][prop] !== current.sections[id][prop]) {
+        return true;
+      }
+    }
+  }
+
+  if (orderTouched) {
+    return sortedSectionIds(base.sections).join() !== sortedSectionIds(current.sections).join();
+  }
+  return false;
+}

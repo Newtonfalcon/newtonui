@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { useUIStore } from "@/engine/store";
-import { evaluateProposal } from "@/engine/proposals";
+import { evaluateProposal, isProposalStale } from "@/engine/proposals";
 import { AssistantError, providerInfo, requestCustomization } from "./service";
 import { MAX_USER_INPUT } from "./responseSchema";
 
@@ -60,7 +60,7 @@ export const useChatStore = create((set, get) => ({
         const result = evaluateProposal(preferences, response.changes);
         if (!result.ok) throw new AssistantError("invalid", `${result.error} Nothing was changed.`);
         if (result.items.length > 0) {
-          proposal = { changes: response.changes, items: result.items, status: "pending", error: null, before: null };
+          proposal = { changes: response.changes, items: result.items, status: "pending", error: null, before: null, base: preferences };
         }
       }
 
@@ -79,6 +79,13 @@ export const useChatStore = create((set, get) => ({
     if (!message?.proposal || message.proposal.status !== "pending") return;
 
     const ui = useUIStore.getState();
+
+    // a proposal must never overwrite something the visitor changed after it was made
+    if (isProposalStale(message.proposal.base, ui.preferences, message.proposal.changes)) {
+      set((s) => ({ messages: patchProposal(s.messages, id, { status: "failed", error: "Your settings changed since this was suggested, so nothing was applied. Ask again to get an up-to-date suggestion." }) }));
+      return;
+    }
+
     // re-validate against the configuration as it is *now*
     const result = evaluateProposal(ui.preferences, message.proposal.changes);
 

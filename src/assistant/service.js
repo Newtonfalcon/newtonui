@@ -1,15 +1,16 @@
 import { assistantResponseSchema } from "./responseSchema";
-import * as mock from "./providers/mock";
+import * as api from "./providers/api";
 
 /*
  * AI service layer. The chat UI only ever calls requestCustomization().
- * To go live, import ./providers/api and switch ACTIVE_PROVIDER: the UI,
- * the validation and the approval flow stay exactly as they are.
+ * The active provider posts to this app's /api/assistant route, which calls
+ * OpenRouter on the server. (./providers/mock is kept for offline testing but
+ * is not wired in.) Whatever comes back is validated here before the UI sees it.
  */
 const providers = {
-  mock: { respond: mock.respond, label: "Mock assistant", simulated: true },
+  api: { respond: api.respond, label: "AI assistant", simulated: false },
 };
-const ACTIVE_PROVIDER = "mock";
+const ACTIVE_PROVIDER = "api";
 
 export const providerInfo = {
   id: ACTIVE_PROVIDER,
@@ -32,8 +33,10 @@ export async function requestCustomization({ message, history, preferences }) {
   let raw;
   try {
     raw = await providers[ACTIVE_PROVIDER].respond({ message, history, preferences });
-  } catch {
-    throw new AssistantError("provider", "Something went wrong reaching the assistant. Please try again.");
+  } catch (error) {
+    // providers attach a safe, user-facing message (e.g. "not set up yet"); anything else is generic
+    const safe = typeof error?.userMessage === "string" ? error.userMessage : null;
+    throw new AssistantError("provider", safe ?? "Something went wrong reaching the assistant. Please try again.");
   }
 
   const parsed = assistantResponseSchema.safeParse(raw);
