@@ -9,6 +9,7 @@ import "@fontsource/poppins/latin-600.css";
 import ThemeProvider from "@/engine/ThemeProvider";
 import { themeBootstrapScript } from "@/engine/theme";
 import CustomizePanel from "@/components/customize/CustomizePanel";
+import AssistantPanel from "@/components/assistant/AssistantPanel";
 import "./globals.css";
 
 export const metadata = {
@@ -27,6 +28,7 @@ export default function RootLayout({ children }) {
         <ThemeProvider>
           {children}
           <CustomizePanel />
+          <AssistantPanel />
         </ThemeProvider>
       </body>
     </html>

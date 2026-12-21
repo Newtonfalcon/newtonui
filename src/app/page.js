@@ -6,7 +6,7 @@ export default function Home() {
   return (
     <>
       <Navbar />
-      <main id="top" className="mx-auto my-0 max-w-[1400px] bg-page md:my-6 md:mt-0">
+      <main id="top" className="mx-auto my-0 @container max-w-[var(--content-max)] bg-page md:my-6 md:mt-0">
         <DynamicSections />
         <Footer />
       </main>
