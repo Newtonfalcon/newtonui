@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, LayoutGrid, Layers, Moon, Palette, RotateCcw, SlidersHorizontal, Sun, Type, X } from "lucide-react";
 import { useCustomization } from "@/engine/useCustomization";
 import { fontLabels } from "@/engine/options";
+import { useOverlayStore } from "@/store/overlayStore";
 import AppearanceTab from "./AppearanceTab";
 import SectionsTab from "./SectionsTab";
 import LayoutTab from "./LayoutTab";
@@ -26,8 +27,10 @@ function Chip({ children }) {
 export default function CustomizePanel() {
   const { preferences, apply, reset } = useCustomization();
   const reduce = useReducedMotion();
-  const [open, setOpen] = useState(false);
-  const [sheet, setSheet] = useState(false); // phone: bottom sheet instead of popover
+  // open state is shared with the AI assistant so only one panel shows at a time
+  const open = useOverlayStore((state) => state.open === "customize");
+  const sheet = useOverlayStore((state) => state.sheet); // phone: bottom sheet instead of popover
+  const anySheetOpen = useOverlayStore((state) => state.open !== null && state.sheet);
   const [tab, setTab] = useState("appearance");
   const [status, setStatus] = useState(null);
   const toggleRef = useRef(null);
@@ -52,12 +55,9 @@ export default function CustomizePanel() {
     note("Reset to defaults");
   };
 
-  const openPanel = () => {
-    setSheet(window.matchMedia("(max-width: 767px)").matches);
-    setOpen(true);
-  };
+  const openPanel = () => useOverlayStore.getState().openPanel("customize");
   const closePanel = () => {
-    setOpen(false);
+    useOverlayStore.getState().closePanel();
     toggleRef.current?.focus();
   };
 
@@ -66,7 +66,7 @@ export default function CustomizePanel() {
     panelRef.current?.focus();
     const onKey = (e) => {
       if (e.key !== "Escape") return;
-      setOpen(false);
+      useOverlayStore.getState().closePanel();
       toggleRef.current?.focus();
     };
     window.addEventListener("keydown", onKey);
@@ -101,7 +101,7 @@ export default function CustomizePanel() {
             tabIndex={-1}
             initial={hidden}
             animate={shown}
-            exit={hidden}
+            exit={{ ...hidden, transition: reduce ? { duration: 0 } : { duration: 0.2, ease: "easeIn" } }}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 34 }}
             style={{ transformOrigin: "bottom right" }}
             className="fixed inset-x-0 bottom-0 z-[56] flex max-h-[72vh] flex-col overflow-hidden rounded-t-3xl border border-fg/10 bg-page text-fg shadow-2xl shadow-black/30 outline-none md:inset-x-auto md:bottom-20 md:right-4 md:max-h-[min(78vh,720px)] md:w-[400px] md:rounded-3xl"
@@ -191,7 +191,7 @@ export default function CustomizePanel() {
         aria-controls="customize-panel"
         data-testid="customize-toggle"
         onClick={open ? closePanel : openPanel}
-        className={`fixed bottom-4 right-4 z-[55] grid size-12 place-items-center rounded-full bg-accent text-accent-fg shadow-lg shadow-black/25 transition hover:scale-105 ${open && sheet ? "hidden" : ""}`}
+        className={`fixed bottom-4 right-4 z-[55] grid size-12 place-items-center rounded-full bg-accent text-accent-fg shadow-lg shadow-black/25 transition hover:scale-105 ${anySheetOpen ? "hidden" : ""}`}
       >
         {open ? <X size={20} /> : <SlidersHorizontal size={20} />}
       </button>

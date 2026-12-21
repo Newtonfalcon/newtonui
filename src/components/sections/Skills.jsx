@@ -4,11 +4,11 @@ import { profile } from "@/data/profile";
 
 function Card({ group }) {
   return (
-    <div className="flex flex-col justify-between gap-8 bg-white p-6 shadow-sm shadow-black/5">
+    <div className="flex flex-col justify-between gap-8 bg-card p-6 shadow-sm shadow-black/5">
       <h3 className="text-lg font-medium tracking-tight">{group.category}</h3>
       <ul className="flex flex-wrap gap-2">
         {group.items.map((i) => (
-          <li key={i} className="rounded-full bg-mist px-3 py-1.5 text-xs font-medium">{i}</li>
+          <li key={i} className="rounded-full bg-surface px-3 py-1.5 text-xs font-medium">{i}</li>
         ))}
       </ul>
     </div>
@@ -19,8 +19,8 @@ export default function Skills() {
   const left = skills.filter((_, i) => i % 2 === 0);
   const right = skills.filter((_, i) => i % 2 === 1);
   return (
-    <section id="skills" className="bg-mist px-4 pb-16 sm:px-6 md:px-10 md:pb-24">
-      <div className="flex items-end justify-between border-b border-dashed border-black/20 pb-6 text-sm font-medium">
+    <section id="skills" className="bg-surface px-4 pb-[calc(4rem*var(--space))] sm:px-6 md:px-10 md:pb-[calc(6rem*var(--space))]">
+      <div className="flex items-end justify-between border-b border-dashed border-fg/20 pb-6 text-sm font-medium">
         <h2>Toolkit</h2>
         <span>What I work with</span>
       </div>
@@ -36,7 +36,7 @@ export default function Skills() {
           <p className="mt-3 text-sm text-white/60">Tell me the idea. I’ll tell you how I’d ship it.</p>
           <a
             href={`mailto:${profile.email}`}
-            className="mt-6 flex items-center justify-between gap-3 bg-white px-4 py-3 text-sm font-medium text-black transition hover:bg-violet hover:text-white"
+            className="mt-6 flex items-center justify-between gap-3 bg-white px-4 py-3 text-sm font-medium text-black transition hover:bg-accent hover:text-accent-fg"
           >
             <span className="truncate">{profile.email}</span> <ArrowUpRight size={16} className="shrink-0" />
           </a>

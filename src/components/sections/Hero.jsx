@@ -5,17 +5,17 @@ import CodePanel from "./CodePanel";
 
 export default function Hero() {
   return (
-    <section id="top" className="px-4 pt-20 sm:px-6 md:px-10 md:pt-10">
+    <section className="px-4 pt-20 sm:px-6 md:px-10 md:pt-10">
       <div className="relative">
         {/* Headline: stacked below lg, split either side of the portrait on lg+ */}
-        <h1 className="display relative z-0 text-[clamp(2.6rem,13vw,5rem)] font-semibold uppercase lg:absolute lg:inset-x-0 lg:top-2 lg:flex lg:justify-between lg:text-[clamp(3rem,9.2vw,9rem)]">
+        <h1 className="display relative z-0 text-[clamp(2.6rem,13vw,5rem)] font-semibold uppercase lg:absolute lg:inset-x-0 lg:top-2 lg:flex lg:justify-between lg:text-[clamp(3rem,9.2cqw,9rem)]">
           <span className="block">Coding the</span>
           <span className="block">future</span>
         </h1>
 
         <a
           href={`mailto:${profile.email}`}
-          className="mt-6 inline-flex items-center gap-2 bg-ink px-5 py-4 text-sm font-medium text-white transition hover:bg-violet lg:hidden"
+          className="mt-6 inline-flex items-center gap-2 bg-accent px-5 py-4 text-sm font-medium text-accent-fg transition hover:bg-ink hover:text-white lg:hidden"
         >
           {profile.email} <ArrowUpRight size={16} />
         </a>
@@ -42,7 +42,7 @@ export default function Hero() {
         <div className="relative z-10">
           <a
             href={`mailto:${profile.email}`}
-            className="absolute bottom-full left-0 z-30 mb-5 hidden items-center gap-2 bg-ink px-5 py-4 text-sm font-medium text-white transition hover:bg-violet lg:inline-flex"
+            className="absolute bottom-full left-0 z-30 mb-5 hidden items-center gap-2 bg-accent px-5 py-4 text-sm font-medium text-accent-fg transition hover:bg-ink hover:text-white lg:inline-flex"
           >
             {profile.email} <ArrowUpRight size={16} />
           </a>

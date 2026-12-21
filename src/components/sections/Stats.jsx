@@ -8,7 +8,7 @@ export default function Stats() {
   const ai = skills.find((g) => g.category.startsWith("AI"))?.items.length ?? 0;
 
   return (
-    <section className="bg-ink px-4 pt-12 text-white sm:px-6 md:px-10 md:pt-16">
+    <section className="bg-ink px-4 pt-[calc(3rem*var(--space))] text-white sm:px-6 md:px-10 md:pt-[calc(4rem*var(--space))]">
       <p className="text-center text-sm text-white/70">
         <span className="text-white">Built with a modern stack</span>, shipped for real users
       </p>
@@ -18,7 +18,7 @@ export default function Stats() {
         ))}
       </ul>
 
-      <div className="mx-auto mt-14 max-w-5xl bg-white text-black">
+      <div className="mx-auto mt-14 max-w-5xl bg-card text-fg">
         <div className="grid items-center gap-6 p-6 md:grid-cols-[1.2fr_1fr] md:p-8">
           <div>
             <p className="display text-[clamp(4rem,14vw,9rem)] font-semibold">{projects.length}+</p>
@@ -36,7 +36,7 @@ export default function Stats() {
         </div>
         <div className="barcode h-40 bg-ink md:h-64" aria-hidden="true" />
       </div>
-      <div className="h-12 md:h-16" />
+      <div className="h-[calc(3rem*var(--space))] md:h-[calc(4rem*var(--space))]" />
     </section>
   );
 }

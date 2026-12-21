@@ -4,14 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, Pause, Play, X } from "lucide-react";
 import { profile } from "@/data/profile";
+import { useUIStore } from "@/engine/store";
 
-const links = [
+// `section` ties a link to a portfolio section id, so links to hidden sections disappear.
+const allLinks = [
   { href: "#top", label: "Home" },
-  { href: "#services", label: "Services" },
-  { href: "#work", label: "Work" },
-  { href: "#skills", label: "Skills" },
-  { href: "#contact", label: "Contact" },
+  { href: "#services", label: "Services", section: "services" },
+  { href: "#work", label: "Work", section: "projects" },
+  { href: "#skills", label: "Skills", section: "skills" },
+  { href: "#contact", label: "Contact", section: "contact" },
 ];
+
+function useNavLinks() {
+  const sections = useUIStore((state) => state.preferences.sections);
+  return allLinks.filter((l) => !l.section || sections[l.section]?.visible);
+}
 
 function useClock(withSeconds) {
   const [time, setTime] = useState("");
@@ -37,7 +44,7 @@ function Equalizer({ playing }) {
       {[0, 0.2, 0.4, 0.1].map((d, i) => (
         <span
           key={i}
-          className="eq-bar h-full w-[3px] rounded-full bg-violet"
+          className="eq-bar h-full w-[3px] rounded-full bg-accent"
           style={{ animationDelay: `${d}s`, animationPlayState: playing ? "running" : "paused" }}
         />
       ))}
@@ -48,30 +55,67 @@ function Equalizer({ playing }) {
 /* Desktop: classic bar with a live clock */
 function DesktopBar() {
   const time = useClock(true);
+  const links = useNavLinks();
+  const contactVisible = useUIStore((state) => state.preferences.sections.contact.visible);
   return (
     <nav
       aria-label="Primary"
-      className="sticky top-0 z-40 hidden border-b border-dashed border-black/15 bg-white/85 backdrop-blur-xl md:block"
+      className="sticky top-0 z-40 hidden border-b border-dashed border-fg/15 bg-page/85 backdrop-blur-xl md:block"
     >
-      <div className="mx-auto grid h-16 max-w-[1400px] grid-cols-3 items-center px-10 text-xs font-medium uppercase">
+      <div className="mx-auto grid h-16 max-w-[var(--content-max)] grid-cols-3 items-center px-10 text-xs font-medium uppercase">
         <a href="#top" className="flex items-center gap-2 text-sm font-semibold">
-          <span className="size-3 rounded-full bg-black" /> Newton
+          <span className="size-3 rounded-full bg-fg" /> Newton
         </a>
         <ul className="flex justify-center gap-8">
-          {links.slice(0, 4).map((l) => (
+          {links.filter((l) => l.section !== "contact").map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="text-black/50 transition hover:text-black">
+              <a href={l.href} className="text-fg/50 transition hover:text-fg">
                 {l.label}
               </a>
             </li>
           ))}
         </ul>
         <div className="flex items-center justify-end gap-6">
-          <span className="tabular-nums text-black/50" suppressHydrationWarning>
+          <span className="tabular-nums text-fg/50" suppressHydrationWarning>
             {time}
           </span>
-          <a href="#contact" className="hover:text-violet">Contact me</a>
+          <a href={contactVisible ? "#contact" : `mailto:${profile.email}`} className="hover:text-accent">Contact me</a>
         </div>
+      </div>
+    </nav>
+  );
+}
+
+/* Side navigation: a fixed rail on tablet and desktop (phones always use the island) */
+function SideRail() {
+  const time = useClock(true);
+  const links = useNavLinks();
+  const contactVisible = useUIStore((state) => state.preferences.sections.contact.visible);
+  return (
+    <nav
+      aria-label="Primary"
+      className="fixed inset-y-0 left-0 z-40 hidden w-48 flex-col justify-between border-r border-fg/10 bg-page px-5 py-7 text-sm md:flex"
+    >
+      <a href="#top" className="flex items-center gap-2 px-3 font-semibold">
+        <span className="size-3 rounded-full bg-fg" /> Newton
+      </a>
+      <ul className="flex flex-col gap-1">
+        {links.map((l) => (
+          <li key={l.href}>
+            <a href={l.href} className="block rounded-full px-3 py-2 text-fg/60 transition hover:bg-surface hover:text-fg">
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="space-y-3 px-3 text-xs">
+        <span className="block tabular-nums text-fg/50" suppressHydrationWarning>{time}</span>
+        <a
+          href={contactVisible ? "#contact" : `mailto:${profile.email}`}
+          className="inline-flex rounded-full bg-accent px-4 py-2 font-medium text-accent-fg"
+        >
+          Contact me
+        </a>
       </div>
     </nav>
   );
@@ -83,6 +127,7 @@ function DesktopBar() {
 const ROW = 64;
 
 function Picker({ onClose }) {
+  const links = useNavLinks();
   const [offset, setOffset] = useState(0);
 
   useEffect(() => {
@@ -149,6 +194,7 @@ function Picker({ onClose }) {
    idle (time + track) -> tap: expanded (hamburger) -> tap hamburger: full menu.
    Long-press on the idle pill opens the glass picker. */
 function Island() {
+  const links = useNavLinks();
   const [mode, setMode] = useState("idle"); // idle | expanded | menu
   const [picker, setPicker] = useState(false);
   const [playing, setPlaying] = useState(true);
@@ -270,7 +316,7 @@ function Island() {
                     </ul>
                     <a
                       href={`mailto:${profile.email}`}
-                      className="mt-4 block rounded-full bg-violet px-5 py-3.5 text-center text-sm font-medium"
+                      className="mt-4 block rounded-full bg-accent px-5 py-3.5 text-center text-accent-fg text-sm font-medium"
                     >
                       {profile.email}
                     </a>
@@ -288,10 +334,11 @@ function Island() {
 }
 
 export default function Navbar() {
+  const navigation = useUIStore((state) => state.preferences.layout.navigation);
   return (
     <>
       <Island />
-      <DesktopBar />
+      {navigation === "side" ? <SideRail /> : <DesktopBar />}
     </>
   );
 }
